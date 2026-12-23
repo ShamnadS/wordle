@@ -1,9 +1,11 @@
 const r = require("raylib");
-const { updateMenu, updatePlaying, hasSubmitted, evaluateGuess, selectWord } = require("./updateMenu");
-const { drawMenu, createGameField, displaySubmittedWord, provideWinMenu, provideMenu } = require("./drawMenu");
+const { createGrid } = require("./grid");
+const { createWindows } = require("./drawMenu");
+const { createGame } = require("./game");
 
 const setup = function () {
     const world = {
+
         states: {
             MENU: "MENU",
             PLAYING: "PLAYING",
@@ -11,112 +13,78 @@ const setup = function () {
             LOST: "LOST",
             LOADING: "LOADING",
         },
-        words: ["HELLO", "WORLD"],
+        words: [
+            "APPLE", "GRAPE", "MANGO", "PEACH", "LEMON", "BERRY", "CHAIR", "TABLE", "HOUSE", "PLANT"],
     };
+
     world.guesses = [];
     world.matchStatus = [];
     world.state = world.states.MENU;
+    world.loadingBarWidth = 0;
     world.currentGuess = "";
     world.running = true;
     world.lodingStatus = false;
-    world.loadingBarWidth = 0;
     world.nextState = world.states.PLAYING;
+    world.screenHeight = 600;
+    world.screenWidth = 600;
+    world.window = createWindows(world);
+    world.grid = createGrid(world);
+    world.game = createGame(world);
 
-    world.screenHeight = world.screenWidth = 600;
+
+
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screenWidth, world.screenHeight, "Wordle");
+
+    world.selectedWord = world.game.selectWord();
+
     r.SetTargetFPS(60);
 
     return world;
 };
 
-function exitGame(world) {
-    if (r.IsKeyPressed(r.KEY_E)) {
-        world.running = false;
-    }
-}
-
-const startNewRound = (world) => {
-    if (r.IsKeyPressed(r.KEY_SPACE)) {
-        selectWord(world);
-        world.guesses = [];
-        world.matchStatus = [];
-        world.state = world.states.PLAYING;
-    }
-}
-
-const handlePostGameActions = (world) => {
-    exitGame(world);
-    startNewRound(world);
-}
-
-const retry = (world) => {
-    if (r.IsKeyPressed(r.KEY_R)) {
-        world.guesses = [];
-        world.matchStatus = [];
-        world.state = world.states.PLAYING;
-    }
-}
-const handleLostGameActions = (world) => {
-    retry(world);
-    exitGame(world);
-    startNewRound(world);
-}
-
-const handleLoadingActions = (world) => {
-    if (world.loadingBarWidth <= 580)
-        world.loadingBarWidth += 10;
-
-    if (world.loadingBarWidth === 580) {
-        world.state = world.nextState;
-        world.loadingBarWidth = 0;
-    }
-}
 
 const update = function (world) {
     const { MENU, PLAYING, WON, LOST, LOADING } = world.states;
+    const { game } = world;
+
     switch (world.state) {
-        case MENU: updateMenu(world);
+        case MENU: game.updateMenu(world);
             break;
-        case PLAYING: updatePlaying(world);
-            hasSubmitted(world);
-            evaluateGuess(world);
+        case PLAYING: game.updatePlaying(world);
+            game.hasSubmitted(world);
+            game.evaluateGuess(world);
             break;
-        case WON: handlePostGameActions(world);
+        case WON: game.handlePostGameActions(world);
             break;
-        case LOST: handleLostGameActions(world);
+        case LOST: game.handleLostGameActions(world);
             break;
-        case LOADING: handleLoadingActions(world);
+        case LOADING: game.handleLoadingActions();
             break;
     }
 
 };
 
-const provideLoading = (world) => {
-    const { loadingBarWidth } = world;
-
-    r.DrawText("Loading...", 250, 500, 30, r.PINK);
-    r.DrawRectangle(10, 555, 580, 10, r.GRAY);
-    r.DrawRectangle(10, 555, loadingBarWidth, 10, r.PINK);
-}
 
 const draw = function (world) {
+
     const { MENU, PLAYING, WON, LOST, LOADING } = world.states;
+    const { window, grid } = world;
 
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
     switch (world.state) {
-        case MENU: drawMenu();
+        case MENU: window.drawMainMenu();
             break;
-        case PLAYING: createGameField(world);
-            displaySubmittedWord(world);
+        case PLAYING: grid.drawGrid();
+            grid.drawSubmittedWord();
             break;
-        case WON: provideWinMenu(world);
+        case WON: window.drawWinMenu();
             break;
-        case LOST: provideMenu(world);
+        case LOST: window.drawLossMenu();
             break;
-        case LOADING: provideLoading(world);
+        case LOADING: window.drawLoadingScreen();
             break;
     }
 

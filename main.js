@@ -13,4 +13,5 @@ function main() {
     sketch.teardown();
 }
 
+//need to be arrow functions
 main();

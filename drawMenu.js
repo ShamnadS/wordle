@@ -1,83 +1,168 @@
 const r = require("raylib");
 
-function drawMenu() {
-    r.DrawText("WORDLE", 100, 100, 90, { r: 212, g: 119, b: 139, a: 255 });
-    r.DrawText("Press ENTER to start.", 60, 500, 40, { r: 117, g: 70, b: 83, a: 255 });
-}
+const createDimensions = (world) => ({
+    mainTitle: {
+        x: world.screenWidth * 0.167,
+        y: world.screenHeight * 0.167,
+        fontSize: world.screenHeight * 0.15,
+        color: { r: 212, g: 119, b: 139, a: 255 }
+    },
 
+    mainInstruction: {
+        x: world.screenWidth * 0.1,
+        y: world.screenHeight * 0.833,
+        fontSize: world.screenHeight * 0.067,
+        color: { r: 117, g: 70, b: 83, a: 255 }
+    },
 
-function createGameField(world) {
+    lossTitleBackground: {
+        x: world.screenWidth * 0.073,
+        y: world.screenHeight * 0.24,
+        width: world.screenWidth * 0.8,
+        height: world.screenHeight * 0.067,
+        roundness: 10,
+        segments: 10,
+        color: { r: 212, g: 119, b: 139, a: 255 }
+    },
 
-    r.DrawText("WORDLE", 230, 10, 30, { r: 212, g: 119, b: 139, a: 255 });
-    for (let rowIndex = 0; rowIndex < 5; rowIndex++) {
-        for (let colIndex = 0; colIndex < 6; colIndex++) {
+    lossTitle: {
+        x: world.screenWidth * 0.09,
+        y: world.screenHeight * 0.25,
+        fontSize: world.screenHeight * 0.05,
+        color: r.WHITE
+    },
 
-            const textLength = r.MeasureText("A", 30);
-            const tileX = 152 + (rowIndex * 60);
-            const tileY = 50 + (colIndex * 60);
-            const textX = tileX + (55 - textLength) / 2;
-            const textY = tileY + (55 - 30) / 2;
+    lossBackground: {
+        x: world.screenWidth * 0.008,
+        y: world.screenHeight * 0.758,
+        width: world.screenWidth * 0.983,
+        height: world.screenHeight * 0.25,
+        color: { r: 212, g: 119, b: 139, a: 255 }
+    },
 
-            r.DrawRectangleLines(tileX, tileY, 55, 55, r.GRAY);
+    nextWordInstruction: {
+        x: world.screenWidth * 0.017,
+        y: world.screenHeight * 0.833,
+        fontSize: world.screenHeight * 0.033,
+        color: r.WHITE
+    },
 
-            if (colIndex === world.guesses.length && rowIndex < world.currentGuess.length) {
-                r.DrawText(world.currentGuess[rowIndex], textX, textY, 30, r.GRAY);
-            }
-        }
+    exitInstruction: {
+        x: world.screenWidth * 0.667,
+        y: world.screenHeight * 0.833,
+        fontSize: world.screenHeight * 0.033,
+        color: r.WHITE
+    },
+
+    retryInstruction: {
+        x: world.screenWidth * 0.333,
+        y: world.screenHeight * 0.917,
+        fontSize: world.screenHeight * 0.033,
+        color: r.WHITE
+    },
+
+    winTitleBackground: {
+        x: world.screenWidth * 0.107,
+        y: world.screenHeight * 0.24,
+        width: world.screenWidth * 0.8,
+        height: world.screenHeight * 0.083,
+        roundness: 0.2,
+        segments: 10,
+        color: { r: 212, g: 119, b: 139, a: 255 }
+    },
+    winBackground: {
+        x: world.screenWidth * 0.008,
+        y: world.screenHeight * 0.758,
+        width: world.screenWidth * 0.983,
+        height: world.screenHeight * 0.25,
+        color: { r: 212, g: 119, b: 139, a: 255 }
+    },
+
+    winTitle: {
+        x: world.screenWidth * 0.117,
+        y: world.screenHeight * 0.25,
+        fontSize: world.screenHeight * 0.083,
+        color: r.WHITE
+    },
+
+    selectedWordText: {
+        x: world.screenWidth * 0.05,
+        y: world.screenHeight * 0.117,
+        fontSize: world.screenHeight * 0.05,
+        color: r.GRAY
+    },
+
+    loadingText: {
+        x: world.screenWidth * 0.417,
+        y: world.screenHeight * 0.833,
+        fontSize: world.screenHeight * 0.05,
+        color: r.PINK
+    },
+
+    loadingBarBackground: {
+        x: world.screenWidth * 0.017,
+        y: world.screenHeight * 0.925,
+        width: world.screenWidth * 0.967,
+        height: world.screenHeight * 0.017,
+        color: r.GRAY
+    },
+
+    loadingBar: {
+        x: world.screenWidth * 0.017,
+        y: world.screenHeight * 0.925,
+        height: world.screenHeight * 0.017,
+        color: r.PINK
+    }
+});
+
+const createWindows = (world) => {
+
+    const dimensions = createDimensions(world);
+
+    const drawText = function (text, properties) {
+        r.DrawText(text, properties.x, properties.y, properties.fontSize, properties.color);
+    }
+
+    const drawBackgroundRounded = function (properties) {
+        r.DrawRectangleRounded(properties, properties.roundness, properties.segments, properties.color);
+    }
+
+    const drawBackgroundRec = function (properties) {
+        r.DrawRectangleRec(properties, properties.color);
+    }
+
+    return {
+        drawMainMenu: function () {
+            drawText("WORDLE", dimensions.mainTitle);
+            drawText("Press ENTER to start.", dimensions.mainInstruction);
+        },
+
+        drawLossMenu: function () {
+            drawBackgroundRounded(dimensions.lossTitleBackground);
+            drawBackgroundRec(dimensions.lossBackground);
+            drawText("The mystery remains unsolved!", dimensions.lossTitle);
+            drawText("press SPACE to get next word", dimensions.nextWordInstruction);
+            drawText("press ESC to exit", dimensions.exitInstruction);
+            drawText("press R to retry", dimensions.retryInstruction);
+        },
+        drawWinMenu: function () {
+            drawBackgroundRounded(dimensions.winTitleBackground);
+            drawBackgroundRec(dimensions.winBackground);
+            drawText("MYSTERY SOLVED", dimensions.winTitle);
+            drawText("press SPACE to get next word", dimensions.nextWordInstruction);
+            drawText("press ESC to exit", dimensions.exitInstruction);
+            drawText(`you found the correct one "${world.selectedWord}"`, dimensions.selectedWordText);
+        },
+        drawLoadingScreen: function () {
+            drawText("Loading...", dimensions.loadingText);
+            drawBackgroundRec(dimensions.loadingBarBackground);
+            r.DrawRectangle(dimensions.loadingBar.x, dimensions.loadingBar.y, world.loadingBarWidth, dimensions.loadingBar.height, dimensions.loadingBar.color);
+        },
     }
 }
 
 
-const displaySubmittedWord = (world) => {
-
-    const pallete = {
-        0: r.DARKGRAY,
-        1: r.YELLOW,
-        2: r.GREEN,
-    }
-
-    for (let i = 0; i < world.guesses.length; i++) {
-        for (let j = 0; j < 5; j++) {
-            const textLength = r.MeasureText("A", 30);
-            const tileX = 152 + (j * 60);
-            const tileY = 50 + (i * 60);
-            const textX = tileX + (55 - textLength) / 2;
-            const textY = tileY + (55 - 30) / 2;
-            const color = pallete[world.matchStatus[i][j] % 3];
-            r.DrawRectangle(tileX, tileY, 55, 55, color);
-            r.DrawText(world.guesses[i][j], textX, textY, 30, r.GRAY);
-        }
-    }
-};
-
-
-
-const provideMenu = (world) => {
-    const textLength = r.MeasureText("The mystery remains unsolved!", 40);
-    r.DrawRectangleRounded({ x: 44, y: 144, width: textLength * 0.8, height: 40 }, 10, 10, { r: 212, g: 119, b: 139, a: 255 });
-    r.DrawRectangleRec({ x: 5, y: 455, width: 590, height: 150 }, { r: 212, g: 119, b: 139, a: 255 });
-    r.DrawText("The mystery remains unsolved!", 54, 150, 30, r.WHITE);
-    r.DrawText("press SPACE to get next word", 10, 500, 20, r.WHITE);
-    r.DrawText("press ESC to exit", 400, 500, 20, r.WHITE);
-    r.DrawText("press R to retry", 200, 550, 20, r.WHITE);
-};
-
-
-const provideWinMenu = (world) => {
-
-    const textLength = r.MeasureText("MYSTERY SOLVED", 50);
-    r.DrawRectangleRounded({ x: 64, y: 144, width: textLength + 10, height: 50 }, 0.2, 10, { r: 212, g: 119, b: 139, a: 255 });
-    r.DrawRectangleRec({ x: 5, y: 455, width: 590, height: 150 }, { r: 212, g: 119, b: 139, a: 255 });
-    r.DrawText(`you found the correct one "${world.selectedWord}"`, 30, 70, 30, r.GRAY);
-    r.DrawText("MYSTERY SOLVED", 70, 150, 50, r.WHITE);
-    r.DrawText("press SPACE to get next word", 10, 500, 20, r.WHITE);
-    r.DrawText("press ESC to exit", 400, 500, 20, r.WHITE);
-};
 
 module.exports = {
-    provideWinMenu,
-    provideMenu,
-    displaySubmittedWord,
-    createGameField,
-    drawMenu,
-};
+    createWindows,
+}
