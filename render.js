@@ -1,9 +1,7 @@
 const r = require("raylib");
-const { createGrid } = require("./grid");
-const { createWindows } = require("./drawMenu");
-const { createGame } = require("./game");
+const { createGameEnv } = require("./game");
 
-const setup = function () {
+const setup = () => {
     const world = {
 
         states: {
@@ -17,21 +15,10 @@ const setup = function () {
             "APPLE", "GRAPE", "MANGO", "PEACH", "LEMON", "BERRY", "CHAIR", "TABLE", "HOUSE", "PLANT"],
     };
 
-    world.guesses = [];
-    world.matchStatus = [];
-    world.state = world.states.MENU;
-    world.loadingBarWidth = 0;
-    world.currentGuess = "";
-    world.running = true;
-    world.lodingStatus = false;
-    world.nextState = world.states.PLAYING;
     world.screenHeight = 600;
     world.screenWidth = 600;
-    world.window = createWindows(world);
-    world.grid = createGrid(world);
-    world.game = createGame(world);
 
-
+    createGameEnv(world);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screenWidth, world.screenHeight, "Wordle");
@@ -39,26 +26,29 @@ const setup = function () {
     world.selectedWord = world.game.selectWord();
 
     r.SetTargetFPS(60);
-
     return world;
 };
 
 
-const update = function (world) {
+const update = (world) => {
     const { MENU, PLAYING, WON, LOST, LOADING } = world.states;
     const { game } = world;
 
     switch (world.state) {
         case MENU: game.updateMenu(world);
             break;
+
         case PLAYING: game.updatePlaying(world);
             game.hasSubmitted(world);
             game.evaluateGuess(world);
             break;
+
         case WON: game.handlePostGameActions(world);
             break;
+
         case LOST: game.handleLostGameActions(world);
             break;
+
         case LOADING: game.handleLoadingActions();
             break;
     }
@@ -66,7 +56,7 @@ const update = function (world) {
 };
 
 
-const draw = function (world) {
+const draw = (world) => {
 
     const { MENU, PLAYING, WON, LOST, LOADING } = world.states;
     const { window, grid } = world;
@@ -77,13 +67,17 @@ const draw = function (world) {
     switch (world.state) {
         case MENU: window.drawMainMenu();
             break;
+
         case PLAYING: grid.drawGrid();
             grid.drawSubmittedWord();
             break;
+
         case WON: window.drawWinMenu();
             break;
+
         case LOST: window.drawLossMenu();
             break;
+
         case LOADING: window.drawLoadingScreen();
             break;
     }
@@ -91,12 +85,12 @@ const draw = function (world) {
     r.EndDrawing();
 };
 
-const running = function (world) {
+const running = (world) => {
     return world.running ? !r.WindowShouldClose() : r.WindowShouldClose();
 
 };
 
-const teardown = function () {
+const teardown = () => {
     r.CloseWindow();
 };
 
@@ -107,6 +101,7 @@ module.exports = {
     running,
     teardown,
 };
+
 
 
 

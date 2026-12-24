@@ -1,4 +1,4 @@
-const sketch = require("./sketch");
+const sketch = require("./render");
 
 function loop(world) {
     while (sketch.running(world)) {
