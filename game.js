@@ -14,23 +14,21 @@ const createGameEnv = (world) => {
     world.window = createWindows(world);
     world.grid = createGrid(world);
     world.game = createGame(world);
-}
-
+};
 
 const generateFeedback = (world, selectedWord, guessedWord) => {
     world.feedback = [];
     for (let index = 0; index < 5; index++) {
         world.feedback.push(
-            selectedWord[index] === guessedWord[index] ? "correct" : "wrong"
+            selectedWord[index] === guessedWord[index] ? "correct" : "wrong",
         );
     }
-}
+};
 
 const submitGuess = (world) => {
     world.guesses.push(world.currentGuess.split(""));
     world.currentGuess = "";
-}
-
+};
 
 const checkWinCondition = (world) => {
     const isWon = world.guesses.at(-1)?.join("") === world.selectedWord;
@@ -39,7 +37,7 @@ const checkWinCondition = (world) => {
         world.nextState = world.states.WON;
     }
     return isWon;
-}
+};
 
 const generateLetterFeedback = (world, selectedWord, guessedWord) => {
     const row = [];
@@ -47,19 +45,18 @@ const generateLetterFeedback = (world, selectedWord, guessedWord) => {
     for (let index = 0; index < selectedWord.length; index++) {
         row.push(selectedWord.includes(guessedWord[index]) ? 1 : 0);
 
-        if (guessedWord[index] === selectedWord[index])
-            row[index] = 2;
+        if (guessedWord[index] === selectedWord[index]) row[index] = 2;
     }
 
     world.matchStatus.push(row);
-}
+};
 
 const checkLoseCondition = (world, isWon) => {
     if (world.guesses.length === 6 && !isWon) {
         world.state = world.states.LOADING;
         world.nextState = world.states.LOST;
     }
-}
+};
 
 const exitGame = (world) => {
     if (r.IsKeyPressed(r.KEY_E)) {
@@ -76,17 +73,120 @@ const startNewRound = (world) => {
     }
 };
 
-const retry = () => {
+const retry = (world) => {
     if (r.IsKeyPressed(r.KEY_R)) {
         world.guesses = [];
         world.matchStatus = [];
         world.state = world.states.PLAYING;
     }
-}
+};
 
 const createGame = (world) => {
-
     return {
+        getWords: () => {
+            return [
+                "APPLE",
+                // "GRAPE",
+                // "MANGO",
+                // "PEACH",
+                // "LEMON",
+                // "BERRY",
+                // "CHAIR",
+                // "TABLE",
+                // "HOUSE",
+                // "PLANT",
+                // "BREAD",
+                // "WATER",
+                // "SUGAR",
+                // "HONEY",
+                // "CLOUD",
+                // "STONE",
+                // "RIVER",
+                // "OCEAN",
+                // "BEACH",
+                // "LIGHT",
+                // "NIGHT",
+                // "DREAM",
+                // "SMILE",
+                // "HEART",
+                // "MUSIC",
+                // "DANCE",
+                // "HAPPY",
+                // "ANGEL",
+                // "TIGER",
+                // "HORSE",
+                // "ZEBRA",
+                // "SNAKE",
+                // "EAGLE",
+                // "SHARK",
+                // "WHALE",
+                // "SHEEP",
+                // "MOUSE",
+                // "ROBOT",
+                // "PHONE",
+                // "RADIO",
+                // "CLOCK",
+                // "WATCH",
+                // "PAPER",
+                // "PENNY",
+                // "BOOKS",
+                // "GLASS",
+                // "PLATE",
+                // "SPOON",
+                // "KNIFE",
+                // "FORKS",
+                // "GREEN",
+                // "BLACK",
+                // "WHITE",
+                // "BROWN",
+                // "PINKS",
+                // "REDUX",
+                // "NORTH",
+                // "SOUTH",
+                // "EASTS",
+                // "WESTS",
+                // "TRAIN",
+                // "PLANE",
+                // "TRUCK",
+                // "CYCLE",
+                // "MOTOR",
+                // "HOUSE",
+                // "ROOMS",
+                // "DOORS",
+                // "WALLS",
+                // "FLOOR",
+                // "SWEET",
+                // "SALTY",
+                // "SPICY",
+                // "JUICY",
+                // "FRESH",
+                // "QUICK",
+                // "SLOWW",
+                // "BRAVE",
+                // "SMART",
+                // "SHARP",
+                // "ROUND",
+                // "SQUARE",
+                // "CLEAN",
+                // "DIRTY",
+                // "EMPTY",
+                // "FRUIT",
+                // "MELON",
+                // "OLIVE",
+                // "ONION",
+                // "MINTS",
+                // "TOMATO",
+                // "CANDY",
+                // "COOKIE",
+                // "CAKES",
+                // "PIZZA",
+                // "STORM",
+                // "WINDY",
+                // "RAINY",
+                // "SUNNY",
+                "SNOWY",
+            ];
+        },
         selectWord: () => {
             return world.words[r.GetRandomValue(0, world.words.length - 1)];
         },
@@ -95,16 +195,15 @@ const createGame = (world) => {
                 world.state = world.states.LOADING;
                 world.nextState = world.states.PLAYING;
             }
-
-        },
+        }, //get keyp
 
         updatePlaying: () => {
-
             let char = r.GetCharPressed();
 
             while (char !== 0) {
                 if (world.currentGuess.length < 5) {
-                    world.currentGuess += String.fromCharCode(char).toUpperCase();
+                    world.currentGuess +=
+                        String.fromCharCode(char).toUpperCase();
                 }
                 char = r.GetCharPressed();
             }
@@ -114,11 +213,12 @@ const createGame = (world) => {
             }
         },
 
-        hasSubmitted: (world) => {
-            world.isSubmitted = r.IsKeyPressed(r.KEY_ENTER) && world.currentGuess.length === 5;
+        hasSubmitted: () => {
+            world.isSubmitted =
+                r.IsKeyPressed(r.KEY_ENTER) && world.currentGuess.length === 5;
         },
 
-        evaluateGuess: (world) => {
+        evaluateGuess: () => {
             if (!world.isSubmitted) return;
 
             const selectedWord = world.selectedWord.split("");
@@ -131,7 +231,6 @@ const createGame = (world) => {
 
             const isWon = checkWinCondition(world);
             checkLoseCondition(world, isWon);
-
         },
 
         handlePostGameActions: () => {
@@ -146,17 +245,16 @@ const createGame = (world) => {
         },
 
         handleLoadingActions: () => {
-            if (world.loadingBarWidth <= 580)
-                world.loadingBarWidth += 10;
+            if (world.loadingBarWidth <= 580) world.loadingBarWidth += 10;
 
             if (world.loadingBarWidth === 580) {
                 world.state = world.nextState;
                 world.loadingBarWidth = 0;
             }
         },
-    }
-}
+    };
+};
 module.exports = {
     createGame,
     createGameEnv,
-}
+};

@@ -4,56 +4,89 @@ const { createDimensions } = require("./dimensions");
 const createWindows = (world) => {
     const dimensions = createDimensions(world);
 
-    const drawText = (text, properties) => r.DrawText(text, properties.x, properties.y, properties.fontSize, properties.color);
+    const drawText = (text, properties, font) =>
+        r.DrawTextEx(
+            font,
+            text,
+            properties,
+            properties.fontSize,
+            1,
+            properties.color,
+        );
 
-    const drawBackgroundRounded = (properties) => r.DrawRectangleRounded(properties, properties.roundness, properties.segments, properties.color);
-
-    const drawBackgroundRec = (properties) => r.DrawRectangleRec(properties, properties.color);
-
+    const drawBackgroundRec = (properties) =>
+        r.DrawRectangleRec(properties, properties.color);
 
     return {
         drawMainMenu: () => {
             const { mainTitle, mainInstruction } = dimensions;
 
-            drawText("WORDLE", mainTitle);
-            drawText("Press ENTER to start.", mainInstruction);
+            drawText("WORDLE", mainTitle, world.fonts.font3);
+            drawText(
+                "PRESS ENTER TO START",
+                mainInstruction,
+                world.fonts.font2,
+            );
         },
 
         drawLossMenu: () => {
-            const { lossTitleBackground, lossBackground, lossTitle, nextWordInstruction, exitInstruction, retryInstruction } = dimensions;
+            const {
+                lossTitle,
+                nextWordInstruction,
+                exitInstruction,
+                retryInstruction,
+            } = dimensions;
 
-            drawBackgroundRounded(lossTitleBackground);
-            drawBackgroundRec(lossBackground);
-            drawText("The mystery remains unsolved!", lossTitle);
-            drawText("press SPACE to get next word", nextWordInstruction);
-            drawText("press E to exit", exitInstruction);
-            drawText("press R to retry", retryInstruction);
+            drawText("DON'T GIVE UP!", lossTitle, world.fonts.font1);
+            drawText(
+                "PRESS SPACE TO PLAY AGAIN",
+                nextWordInstruction,
+                world.fonts.font2,
+            );
+            drawText("PRESS E TO EXIT", exitInstruction, world.fonts.font2);
+            drawText("PRESS R TO RETRY", retryInstruction, world.fonts.font2);
         },
 
         drawWinMenu: () => {
-            const { winTitleBackground, winBackground, winTitle, nextWordInstruction, exitInstruction, selectedWordText } = dimensions;
+            const {
+                winTitle,
+                nextWordInstruction,
+                exitInstruction,
+                selectedWordText,
+            } = dimensions;
 
-            drawBackgroundRounded(winTitleBackground);
-            drawBackgroundRec(winBackground);
-            drawText("MYSTERY SOLVED", winTitle);
-            drawText("press SPACE to get next word", nextWordInstruction);
-            drawText("press E to exit", exitInstruction);
-            drawText(`you found the correct one "${world.selectedWord}"`, selectedWordText);
+            drawText("YOU GOT IT!", winTitle, world.fonts.font1);
+            drawText(
+                "PRESS SPACE TO PLAY AGAIN",
+                nextWordInstruction,
+                world.fonts.font2,
+            );
+            drawText("PRESS E TO EXIT", exitInstruction, world.fonts.font2);
+            drawText(
+                ` "${world.selectedWord}"`,
+                selectedWordText,
+                world.fonts.font2,
+            );
         },
 
         drawLoadingScreen: () => {
-            const { loadingBar, loadingBarBackground, loadingText } = dimensions;
+            const { loadingBar, loadingBarBackground, loadingText } =
+                dimensions;
             const { loadingBarWidth } = world;
 
-            drawText("Loading...", loadingText);
+            drawText("LOADING...", loadingText, world.fonts.font3);
             drawBackgroundRec(loadingBarBackground);
-            r.DrawRectangle(loadingBar.x, loadingBar.y, loadingBarWidth, loadingBar.height, loadingBar.color);
+            r.DrawRectangle(
+                loadingBar.x,
+                loadingBar.y,
+                loadingBarWidth,
+                loadingBar.height,
+                loadingBar.color,
+            );
         },
-    }
-}
-
-
+    };
+};
 
 module.exports = {
     createWindows,
-}
+};

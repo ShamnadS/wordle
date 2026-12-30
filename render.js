@@ -1,9 +1,9 @@
 const r = require("raylib");
 const { createGameEnv } = require("./game");
+const { theme } = require("./gameTheme/themes");
 
 const setup = () => {
     const world = {
-
         states: {
             MENU: "MENU",
             PLAYING: "PLAYING",
@@ -11,74 +11,85 @@ const setup = () => {
             LOST: "LOST",
             LOADING: "LOADING",
         },
-        words: [
-            "APPLE", "GRAPE", "MANGO", "PEACH", "LEMON", "BERRY", "CHAIR", "TABLE", "HOUSE", "PLANT"],
     };
 
+    world.selectedTheme = "light";
     world.screenHeight = 600;
     world.screenWidth = 600;
 
     createGameEnv(world);
-
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screenWidth, world.screenHeight, "Wordle");
 
+    world.fonts = {
+        font1: r.LoadFontEx("./fonts/SpaceMono.ttf", 160, 0, 0),
+        font2: r.LoadFontEx("./fonts/SpaceMono-Regular.ttf", 160, 0, 0),
+        font3: r.LoadFontEx("./fonts/Oxanium.ttf", 160, 0, 0),
+    };
+
+    world.words = world.game.getWords();
     world.selectedWord = world.game.selectWord();
 
     r.SetTargetFPS(60);
     return world;
 };
 
-
 const update = (world) => {
     const { MENU, PLAYING, WON, LOST, LOADING } = world.states;
     const { game } = world;
 
     switch (world.state) {
-        case MENU: game.updateMenu(world);
+        case MENU:
+            game.updateMenu(world);
             break;
 
-        case PLAYING: game.updatePlaying(world);
+        case PLAYING:
+            game.updatePlaying(world);
             game.hasSubmitted(world);
             game.evaluateGuess(world);
             break;
 
-        case WON: game.handlePostGameActions(world);
+        case WON:
+            game.handlePostGameActions(world);
             break;
 
-        case LOST: game.handleLostGameActions(world);
+        case LOST:
+            game.handleLostGameActions(world);
             break;
 
-        case LOADING: game.handleLoadingActions();
+        case LOADING:
+            game.handleLoadingActions();
             break;
     }
-
 };
 
-
 const draw = (world) => {
-
     const { MENU, PLAYING, WON, LOST, LOADING } = world.states;
     const { window, grid } = world;
 
     r.BeginDrawing();
-    r.ClearBackground(r.WHITE);
+    r.ClearBackground(theme[world.selectedTheme].background);
 
     switch (world.state) {
-        case MENU: window.drawMainMenu();
+        case MENU:
+            window.drawMainMenu();
             break;
 
-        case PLAYING: grid.drawGrid();
+        case PLAYING:
+            grid.drawGrid();
             grid.drawSubmittedWord();
             break;
 
-        case WON: window.drawWinMenu();
+        case WON:
+            window.drawWinMenu();
             break;
 
-        case LOST: window.drawLossMenu();
+        case LOST:
+            window.drawLossMenu();
             break;
 
-        case LOADING: window.drawLoadingScreen();
+        case LOADING:
+            window.drawLoadingScreen();
             break;
     }
 
@@ -87,10 +98,16 @@ const draw = (world) => {
 
 const running = (world) => {
     return world.running ? !r.WindowShouldClose() : r.WindowShouldClose();
-
 };
 
-const teardown = () => {
+function unloadFont(fonts) {
+    r.UnloadFont(fonts.font1);
+    r.UnloadFont(fonts.font2);
+    r.UnloadFont(fonts.font3);
+}
+
+const teardown = (world) => {
+    unloadFont(world.fonts);
     r.CloseWindow();
 };
 
@@ -101,7 +118,3 @@ module.exports = {
     running,
     teardown,
 };
-
-
-
-

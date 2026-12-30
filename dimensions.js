@@ -1,103 +1,75 @@
 const r = require("raylib");
+const { theme } = require("./gameTheme/themes");
 
+// const config = {
+//     mainTitle: {
+//         x: 0.167,
+//         y: 0.167,
+//     },
+// };
 
 const createDimensions = (world) => ({
     mainTitle: {
-        x: world.screenWidth * 0.167,
+        x: world.screenWidth * 0.19,
         y: world.screenHeight * 0.167,
         fontSize: world.screenHeight * 0.15,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        color: theme[world.selectedTheme].gold,
+    },
+
+    selectedWordText: {
+        x: world.screenWidth * 0.41,
+        y: world.screenHeight * 0.25,
+        fontSize: world.screenHeight * 0.05,
+        color: r.GRAY,
     },
 
     mainInstruction: {
-        x: world.screenWidth * 0.1,
+        x: world.screenWidth * 0.2,
         y: world.screenHeight * 0.833,
         fontSize: world.screenHeight * 0.067,
-        color: { r: 117, g: 70, b: 83, a: 255 }
-    },
-
-    lossTitleBackground: {
-        x: world.screenWidth * 0.073,
-        y: world.screenHeight * 0.24,
-        width: world.screenWidth * 0.8,
-        height: world.screenHeight * 0.067,
-        roundness: 10,
-        segments: 10,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        color: theme[world.selectedTheme].muted,
     },
 
     lossTitle: {
-        x: world.screenWidth * 0.09,
+        x: world.screenWidth * 0.33,
         y: world.screenHeight * 0.25,
-        fontSize: world.screenHeight * 0.05,
-        color: r.WHITE
-    },
-
-    lossBackground: {
-        x: world.screenWidth * 0.008,
-        y: world.screenHeight * 0.758,
-        width: world.screenWidth * 0.983,
-        height: world.screenHeight * 0.25,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        fontSize: world.screenHeight * 0.06,
+        color: theme[world.selectedTheme].text,
     },
 
     nextWordInstruction: {
-        x: world.screenWidth * 0.017,
+        x: world.screenWidth * 0.12,
         y: world.screenHeight * 0.833,
         fontSize: world.screenHeight * 0.033,
-        color: r.WHITE
+        color: theme[world.selectedTheme].mint,
     },
 
     exitInstruction: {
         x: world.screenWidth * 0.667,
         y: world.screenHeight * 0.833,
         fontSize: world.screenHeight * 0.033,
-        color: r.WHITE
+        color: theme[world.selectedTheme].mint,
     },
 
     retryInstruction: {
-        x: world.screenWidth * 0.333,
+        x: world.screenWidth * 0.35,
         y: world.screenHeight * 0.917,
         fontSize: world.screenHeight * 0.033,
-        color: r.WHITE
-    },
-
-    winTitleBackground: {
-        x: world.screenWidth * 0.107,
-        y: world.screenHeight * 0.24,
-        width: world.screenWidth * 0.8,
-        height: world.screenHeight * 0.083,
-        roundness: 0.2,
-        segments: 10,
-        color: { r: 212, g: 119, b: 139, a: 255 }
-    },
-    winBackground: {
-        x: world.screenWidth * 0.008,
-        y: world.screenHeight * 0.758,
-        width: world.screenWidth * 0.983,
-        height: world.screenHeight * 0.25,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        color: theme[world.selectedTheme].mint,
     },
 
     winTitle: {
-        x: world.screenWidth * 0.117,
-        y: world.screenHeight * 0.25,
-        fontSize: world.screenHeight * 0.083,
-        color: r.WHITE
-    },
-
-    selectedWordText: {
-        x: world.screenWidth * 0.05,
+        x: world.screenWidth * 0.33,
         y: world.screenHeight * 0.117,
-        fontSize: world.screenHeight * 0.05,
-        color: r.GRAY
+        fontSize: world.screenHeight * 0.083,
+        color: theme[world.selectedTheme].text,
     },
 
     loadingText: {
         x: world.screenWidth * 0.417,
         y: world.screenHeight * 0.833,
         fontSize: world.screenHeight * 0.05,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        color: theme[world.selectedTheme].muted,
     },
 
     loadingBarBackground: {
@@ -105,21 +77,21 @@ const createDimensions = (world) => ({
         y: world.screenHeight * 0.925,
         width: world.screenWidth * 0.967,
         height: world.screenHeight * 0.017,
-        color: r.GRAY
+        color: theme[world.selectedTheme].surface,
     },
 
     loadingBar: {
         x: world.screenWidth * 0.017,
         y: world.screenHeight * 0.925,
         height: world.screenHeight * 0.017,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        color: theme[world.selectedTheme].mint,
     },
 
     title: {
         x: world.screenWidth * 0.383,
         y: world.screenHeight * 0.017,
         fontSize: world.screenHeight * 0.05,
-        color: { r: 212, g: 119, b: 139, a: 255 }
+        color: theme[world.selectedTheme].gold,
     },
 
     tile: {
@@ -129,22 +101,21 @@ const createDimensions = (world) => ({
         height: world.screenHeight * 0.092,
         gapX: world.screenWidth * 0.0083,
         gapY: world.screenHeight * 0.0083,
-        borderColor: r.GRAY
+        borderColor: theme[world.selectedTheme].border,
     },
 
     letter: {
         fontSize: world.screenHeight * 0.05,
-        color: r.GRAY
+        color: theme[world.selectedTheme].character,
     },
 
     feedbackColors: {
-        0: r.DARKGRAY,
-        1: { r: 235, g: 205, b: 125, a: 255 },
-        2: r.GREEN
-    }
-
+        0: theme[world.selectedTheme].absent,
+        1: theme[world.selectedTheme].present,
+        2: theme[world.selectedTheme].correct,
+    },
 });
 
 module.exports = {
     createDimensions,
-}
+};
