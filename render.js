@@ -2,7 +2,7 @@ const r = require("raylib");
 const { createGameEnv } = require("./game");
 const { theme } = require("./gameTheme/themes");
 
-const setup = () => {
+const setup = (theme) => {
     const world = {
         states: {
             MENU: "MENU",
@@ -13,7 +13,7 @@ const setup = () => {
         },
     };
 
-    world.selectedTheme = "light";
+    world.selectedTheme = theme;
     world.screenHeight = 600;
     world.screenWidth = 600;
 
@@ -69,6 +69,8 @@ const draw = (world) => {
 
     r.BeginDrawing();
     r.ClearBackground(theme[world.selectedTheme].background);
+    const guesses = world.game.getGuesses();
+    const matchStatus = world.game.getMatchStatus();
 
     switch (world.state) {
         case MENU:
@@ -76,8 +78,8 @@ const draw = (world) => {
             break;
 
         case PLAYING:
-            grid.drawGrid();
-            grid.drawSubmittedWord();
+            grid.drawGrid(guesses, matchStatus);
+            grid.drawSubmittedWord(guesses, matchStatus);
             break;
 
         case WON:

@@ -1,42 +1,67 @@
 const r = require("raylib");
 const { createDimensions } = require("./dimensions");
-const { theme } = require("./gameTheme/themes");
+const { drawText, drawTile, drawBackgroundRec } = require("./utils/drawing");
 
+const drawLetters = (
+    guessIndex,
+    guesses,
+    charIndex,
+    world,
+    textX,
+    textY,
+    dimensions,
+) => {
+    if (
+        guessIndex === guesses.length &&
+        charIndex < world.currentGuess.length
+    ) {
+        r.DrawTextEx(
+            world.fonts.font1,
+            world.currentGuess[charIndex],
+            { x: textX, y: textY },
+            dimensions.letter.fontSize,
+            2,
+            dimensions.letter.color,
+        );
+    }
+};
+
+const getLetterPosition = (tileX, tile, textLength, tileY, dimensions) => {
+    const textX = tileX + (tile.width - textLength) / 2;
+    const textY = tileY + (tile.height - dimensions.letter.fontSize) / 2;
+    return { textX, textY };
+};
+
+const getTilePosition = (tile, charIndex, guessIndex) => {
+    const tileX = tile.startX + charIndex * (tile.width + tile.gapX);
+    const tileY = tile.startY + guessIndex * (tile.height + tile.gapY);
+    return { tileX, tileY };
+};
 const createGrid = (world) => {
     const dimensions = createDimensions(world);
-
-    const drawText = (text, properties, font) =>
-        r.DrawTextEx(
-            font,
-            text,
-            properties,
-            properties.fontSize,
-            2,
-            properties.color,
-        );
-
-    const drawTile = (x, y, width, height, color) =>
-        r.DrawRectangleLines(x, y, width, height, color);
-
-    const drawBackgroundRec = (properties) =>
-        r.DrawRectangleRec(properties, properties.color);
 
     const tile = dimensions.tile;
 
     return {
-        drawGrid: () => {
+        drawGrid: (guesses) => {
             drawText("WORDLE", dimensions.title, world.fonts.font3);
+
             for (let charIndex = 0; charIndex < 5; charIndex++) {
                 for (let guessIndex = 0; guessIndex < 6; guessIndex++) {
                     const textLength = r.MeasureText("A", 30);
-                    const tileX =
-                        tile.startX + charIndex * (tile.width + tile.gapX);
-                    const tileY =
-                        tile.startY + guessIndex * (tile.height + tile.gapY);
+                    const { tileX, tileY } = getTilePosition(
+                        tile,
+                        charIndex,
+                        guessIndex,
+                    );
 
-                    const textX = tileX + (tile.width - textLength) / 2;
-                    const textY =
-                        tileY + (tile.height - dimensions.letter.fontSize) / 2;
+                    const { textX, textY } = getLetterPosition(
+                        tileX,
+                        tile,
+                        textLength,
+                        tileY,
+                        dimensions,
+                    );
 
                     drawTile(
                         tileX,
@@ -46,29 +71,21 @@ const createGrid = (world) => {
                         tile.borderColor,
                     );
 
-                    if (
-                        guessIndex === world.guesses.length &&
-                        charIndex < world.currentGuess.length
-                    ) {
-                        r.DrawTextEx(
-                            world.fonts.font1,
-                            world.currentGuess[charIndex],
-                            { x: textX, y: textY },
-                            dimensions.letter.fontSize,
-                            2,
-                            dimensions.letter.color,
-                        );
-                    }
+                    drawLetters(
+                        guessIndex,
+                        guesses,
+                        charIndex,
+                        world,
+                        textX,
+                        textY,
+                        dimensions,
+                    );
                 }
             }
         },
 
-        drawSubmittedWord: () => {
-            for (
-                let rowIndex = 0;
-                rowIndex < world.guesses.length;
-                rowIndex++
-            ) {
+        drawSubmittedWord: (guesses, matchStatus) => {
+            for (let rowIndex = 0; rowIndex < guesses.length; rowIndex++) {
                 for (let colIndex = 0; colIndex < 5; colIndex++) {
                     const tileX =
                         tile.startX + colIndex * (tile.width + tile.gapX);
@@ -85,7 +102,7 @@ const createGrid = (world) => {
 
                     const color =
                         dimensions.feedbackColors[
-                            world.matchStatus[rowIndex][colIndex]
+                            matchStatus[rowIndex][colIndex]
                         ];
 
                     drawBackgroundRec({
@@ -98,7 +115,7 @@ const createGrid = (world) => {
 
                     r.DrawTextEx(
                         world.fonts.font1,
-                        world.guesses[rowIndex][colIndex],
+                        guesses[rowIndex][colIndex],
                         { x: textX, y: textY },
                         dimensions.letter.fontSize,
                         2,

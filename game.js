@@ -1,10 +1,21 @@
 const r = require("raylib");
 const { createGrid } = require("./grid");
 const { createWindows } = require("./drawMenu");
+const {
+    submitGuess,
+    exitGame,
+    startNewRound,
+    retry,
+} = require("./gameControls");
+
+const {
+    generateLetterFeedback,
+    generateFeedback,
+    checkWinCondition,
+    checkLoseCondition,
+} = require("./wordEvaluator");
 
 const createGameEnv = (world) => {
-    world.guesses = [];
-    world.matchStatus = [];
     world.state = world.states.MENU;
     world.loadingBarWidth = 0;
     world.currentGuess = "";
@@ -16,72 +27,11 @@ const createGameEnv = (world) => {
     world.game = createGame(world);
 };
 
-const generateFeedback = (world, selectedWord, guessedWord) => {
-    world.feedback = [];
-    for (let index = 0; index < 5; index++) {
-        world.feedback.push(
-            selectedWord[index] === guessedWord[index] ? "correct" : "wrong",
-        );
-    }
-};
-
-const submitGuess = (world) => {
-    world.guesses.push(world.currentGuess.split(""));
-    world.currentGuess = "";
-};
-
-const checkWinCondition = (world) => {
-    const isWon = world.guesses.at(-1)?.join("") === world.selectedWord;
-    if (isWon) {
-        world.state = world.states.LOADING;
-        world.nextState = world.states.WON;
-    }
-    return isWon;
-};
-
-const generateLetterFeedback = (world, selectedWord, guessedWord) => {
-    const row = [];
-
-    for (let index = 0; index < selectedWord.length; index++) {
-        row.push(selectedWord.includes(guessedWord[index]) ? 1 : 0);
-
-        if (guessedWord[index] === selectedWord[index]) row[index] = 2;
-    }
-
-    world.matchStatus.push(row);
-};
-
-const checkLoseCondition = (world, isWon) => {
-    if (world.guesses.length === 6 && !isWon) {
-        world.state = world.states.LOADING;
-        world.nextState = world.states.LOST;
-    }
-};
-
-const exitGame = (world) => {
-    if (r.IsKeyPressed(r.KEY_E)) {
-        world.running = false;
-    }
-};
-
-const startNewRound = (world) => {
-    if (r.IsKeyPressed(r.KEY_SPACE)) {
-        world.selectedWord = world.game.selectWord();
-        world.guesses = [];
-        world.matchStatus = [];
-        world.state = world.states.PLAYING;
-    }
-};
-
-const retry = (world) => {
-    if (r.IsKeyPressed(r.KEY_R)) {
-        world.guesses = [];
-        world.matchStatus = [];
-        world.state = world.states.PLAYING;
-    }
-};
-
 const createGame = (world) => {
+    const loadingEnd = 580;
+    const loadingBarSpeed = 10;
+    const guesses = [];
+    const matchStatus = [];
     return {
         getWords: () => {
             return [
@@ -187,25 +137,32 @@ const createGame = (world) => {
                 "SNOWY",
             ];
         },
+
         selectWord: () => {
             return world.words[r.GetRandomValue(0, world.words.length - 1)];
         },
+
         updateMenu: () => {
             if (r.IsKeyPressed(r.KEY_ENTER)) {
                 world.state = world.states.LOADING;
                 world.nextState = world.states.PLAYING;
             }
-        }, //get keyp
+        },
 
         updatePlaying: () => {
-            let char = r.GetCharPressed();
+            let key = r.GetKeyPressed();
 
-            while (char !== 0) {
+            while (key != 0) {
+                if (key < r.KEY_A || key > r.KEY_Z) {
+                    key = r.GetKeyPressed();
+                    continue;
+                }
+
                 if (world.currentGuess.length < 5) {
                     world.currentGuess +=
-                        String.fromCharCode(char).toUpperCase();
+                        String.fromCharCode(key).toUpperCase();
                 }
-                char = r.GetCharPressed();
+                key = r.GetKeyPressed();
             }
 
             if (r.IsKeyPressed(r.KEY_BACKSPACE)) {
@@ -223,34 +180,43 @@ const createGame = (world) => {
 
             const selectedWord = world.selectedWord.split("");
 
-            submitGuess(world);
-            const guessedWord = world.guesses[world.guesses.length - 1];
+            submitGuess(world, guesses);
+            const guessedWord = guesses[guesses.length - 1];
 
-            generateLetterFeedback(world, selectedWord, guessedWord);
+            generateLetterFeedback(selectedWord, guessedWord, matchStatus);
             generateFeedback(world, selectedWord, guessedWord);
 
-            const isWon = checkWinCondition(world);
-            checkLoseCondition(world, isWon);
+            const isWon = checkWinCondition(world, guesses);
+            checkLoseCondition(world, guesses, isWon);
         },
 
         handlePostGameActions: () => {
             exitGame(world);
-            startNewRound(world);
+            startNewRound(world, guesses, matchStatus);
         },
 
         handleLostGameActions: () => {
-            retry(world);
+            retry(world, guesses, matchStatus);
             exitGame(world);
-            startNewRound(world);
+            startNewRound(world, guesses, matchStatus);
         },
 
         handleLoadingActions: () => {
-            if (world.loadingBarWidth <= 580) world.loadingBarWidth += 10;
+            if (world.loadingBarWidth <= loadingEnd)
+                world.loadingBarWidth += loadingBarSpeed;
 
-            if (world.loadingBarWidth === 580) {
+            if (world.loadingBarWidth === loadingEnd) {
                 world.state = world.nextState;
                 world.loadingBarWidth = 0;
             }
+        },
+
+        getGuesses: () => {
+            return guesses;
+        },
+
+        getMatchStatus: () => {
+            return matchStatus;
         },
     };
 };

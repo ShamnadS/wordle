@@ -1,21 +1,9 @@
 const r = require("raylib");
 const { createDimensions } = require("./dimensions");
+const { drawText, drawBackgroundRec } = require("./utils/drawing");
 
 const createWindows = (world) => {
     const dimensions = createDimensions(world);
-
-    const drawText = (text, properties, font) =>
-        r.DrawTextEx(
-            font,
-            text,
-            properties,
-            properties.fontSize,
-            1,
-            properties.color,
-        );
-
-    const drawBackgroundRec = (properties) =>
-        r.DrawRectangleRec(properties, properties.color);
 
     return {
         drawMainMenu: () => {
@@ -39,7 +27,7 @@ const createWindows = (world) => {
 
             drawText("DON'T GIVE UP!", lossTitle, world.fonts.font1);
             drawText(
-                "PRESS SPACE TO PLAY AGAIN",
+                "PRESS SPACE TO GET NEXT WORD",
                 nextWordInstruction,
                 world.fonts.font2,
             );
@@ -57,7 +45,7 @@ const createWindows = (world) => {
 
             drawText("YOU GOT IT!", winTitle, world.fonts.font1);
             drawText(
-                "PRESS SPACE TO PLAY AGAIN",
+                "PRESS SPACE TO GET NEXT WORD",
                 nextWordInstruction,
                 world.fonts.font2,
             );

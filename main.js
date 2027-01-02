@@ -7,10 +7,9 @@ const loop = (world) => {
     }
 };
 
-const main = () => {
-    const world = sketch.setup();
+const main = ([theme = "dark"]) => {
+    const world = sketch.setup(theme);
     loop(world);
     sketch.teardown(world);
 };
-
-main();
+main(process.argv.slice(2));
